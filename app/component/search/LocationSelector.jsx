@@ -6,38 +6,27 @@ import { db } from "../../../firebase";
 
 /* ================= HELPERS ================= */
 
-// clean tabs & trim
-const clean = (v = "") =>
-  v.replace(/\t/g, "").trim();
+const clean = (v = "") => v.replace(/\t/g, "").trim();
 
-// normalize for Tamil + English search
 const normalize = (v = "") =>
-  v
-    .replace(/\t/g, "")
-    .replace(/\s+/g, "")
-    .normalize("NFC");
+  v.replace(/\t/g, "").replace(/\s+/g, "").normalize("NFC");
 
 /* ================= COMPONENT ================= */
 
 export default function LocationSelector({ onChange }) {
   const [data, setData] = useState([]);
-
   const [district, setDistrict] = useState("");
   const [block, setBlock] = useState("");
   const [village, setVillage] = useState("");
-
   const [search, setSearch] = useState("");
 
-  /* -------- FETCH FROM FIREBASE -------- */
   useEffect(() => {
     const loadData = async () => {
       try {
         const snapshot = await get(ref(db, "vpdp_26"));
         if (!snapshot.exists()) return;
-        console.log("Firebase data loaded", snapshot);
 
         const raw = snapshot.val();
-
         const cleaned = Object.values(raw).map((r) => ({
           ...r,
           dst_t_name: clean(r.dst_t_name),
@@ -57,13 +46,11 @@ export default function LocationSelector({ onChange }) {
     loadData();
   }, []);
 
-  /* -------- DISTRICTS -------- */
   const districts = [
     ...new Set(
       data
         .filter((r) => {
           if (!search) return true;
-
           return (
             normalize(r.dst_t_name).includes(normalize(search)) ||
             normalize(r.dst_e_name).includes(normalize(search))
@@ -73,7 +60,6 @@ export default function LocationSelector({ onChange }) {
     ),
   ];
 
-  /* -------- BLOCKS -------- */
   const blocks = [
     ...new Set(
       data
@@ -83,7 +69,6 @@ export default function LocationSelector({ onChange }) {
     ),
   ];
 
-  /* -------- VILLAGES -------- */
   const villages = [
     ...new Set(
       data
@@ -97,16 +82,13 @@ export default function LocationSelector({ onChange }) {
     ),
   ];
 
-  /* -------- EMIT CHANGE -------- */
   useEffect(() => {
     onChange?.({ district, block, village });
   }, [district, block, village]);
 
-  /* ================= UI ================= */
-
   return (
-        <div className="min-h-screen flex items-center justify-center bg-white">
-      <div className="w-[280px] border border-black rounded-xl p-4 space-y-3">
+    <div className="flex justify-center px-3 py-6 bg-white">
+      <div className="w-full max-w-sm border border-black rounded-xl p-4 space-y-3">
 
         {/* HEADER */}
         <div className="text-center border-b border-black pb-2">
@@ -121,7 +103,7 @@ export default function LocationSelector({ onChange }) {
           placeholder="Search district (Tamil / English)"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full text-xs px-2 py-1.5 border border-black rounded-md"
+          className="w-full text-sm px-3 py-2 border border-black rounded-md"
         />
 
         {/* DISTRICT */}
@@ -132,13 +114,11 @@ export default function LocationSelector({ onChange }) {
             setBlock("");
             setVillage("");
           }}
-          className="w-full text-xs px-2 py-1.5 border border-black rounded-md"
+          className="w-full text-sm px-3 py-2 border border-black rounded-md"
         >
           <option value="">District</option>
           {districts.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
+            <option key={d} value={d}>{d}</option>
           ))}
         </select>
 
@@ -150,13 +130,11 @@ export default function LocationSelector({ onChange }) {
             setBlock(e.target.value);
             setVillage("");
           }}
-          className="w-full text-xs px-2 py-1.5 border border-black rounded-md disabled:opacity-50"
+          className="w-full text-sm px-3 py-2 border border-black rounded-md disabled:opacity-50"
         >
           <option value="">Block</option>
           {blocks.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
+            <option key={b} value={b}>{b}</option>
           ))}
         </select>
 
@@ -165,19 +143,17 @@ export default function LocationSelector({ onChange }) {
           value={village}
           disabled={!block}
           onChange={(e) => setVillage(e.target.value)}
-          className="w-full text-xs px-2 py-1.5 border border-black rounded-md disabled:opacity-50"
+          className="w-full text-sm px-3 py-2 border border-black rounded-md disabled:opacity-50"
         >
           <option value="">Village / PTS</option>
           {villages.map((v) => (
-            <option key={v} value={v}>
-              {v}
-            </option>
+            <option key={v} value={v}>{v}</option>
           ))}
         </select>
 
         {/* PREVIEW */}
         {(district || block || village) && (
-          <div className="pt-2 border-t border-black text-[11px] space-y-1">
+          <div className="pt-2 border-t border-black text-xs space-y-1">
             <div><b>D:</b> {district || "-"}</div>
             <div><b>B:</b> {block || "-"}</div>
             <div><b>V:</b> {village || "-"}</div>
